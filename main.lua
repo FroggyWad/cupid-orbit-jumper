@@ -15,8 +15,34 @@ local function drawSprite(image, box)
     love.graphics.draw(image, box.x + box.w / 2, box.y + box.h / 2, box.angle or 0, scaleX, scaleY, originX, originY)
 end
 
+local function spawnPlanet(yPos)
+  --picks planet
+  local pick = math.random(1, 3)
+  local w, h, orbitDist, spinSpeed, sprite
+
+  if pick == 1 then
+    w, h, orbitDist, spinSpeed, sprite = 128, 128, 82, 2.0, images.planet_big
+  elseif pick == 2 then
+    w, h, orbitDist, spinSpeed, sprite = 64, 64, 50, 2.5, images.planet_med
+  elseif pick == 3 then
+    w, h, orbitDist, spinSpeed, sprite = 32, 32, 35, 3, images.planet_small
+  end
+
+  --dont spawn off screen
+  local x = math.random(50, 490 - w)
+
+  --spin
+  if math.random(1, 2) == 1 then
+    spinSpeed = -spinSpeed
+  end
+
+  table.insert(planets, {x  = x, y = yPos, w = w, h = h, orbitDist = orbitDist, spinSpeed = spinSpeed, sprite = sprite})
+
+end
+
 function love.load()
   love.graphics.setDefaultFilter("nearest")
+  math.randomseed(os.time())
 
   --player
   images.player = love.graphics.newImage("sprites/player.png")
@@ -27,8 +53,13 @@ function love.load()
   images.planet_small = love.graphics.newImage("sprites/small_planet.png")
 
   --starting planet
-  table.insert(planets, { x = 222, y = 520, w = 128, h = 128, orbitDist = 82, spinSpeed = 2.2, sprite = images.planet_big})
+  table.insert(planets, { x = 222, y = 520, w = 128, h = 128, orbitDist = 82, spinSpeed = 2.0, sprite = images.planet_big})
   currentPlanet = planets[1]
+
+  for i = 1, 5 do
+    spawnPlanet(500 - (i * 155))
+  end
+
 end
 
 function love.draw()
