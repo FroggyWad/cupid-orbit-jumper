@@ -1,0 +1,56 @@
+local images = {}
+local planets = {}
+
+local player = { x = 254, y = 550, w = 32, h = 32, angle = 0}
+
+local currentPlanet = nil
+local orbitAngle = 0
+
+local function drawSprite(image, box)
+    local scaleX = box.w / image:getWidth()
+    local scaleY = box.h / image:getHeight()
+    local originX = image:getWidth() / 2
+    local originY = image:getHeight() / 2
+
+    love.graphics.draw(image, box.x + box.w / 2, box.y + box.h / 2, box.angle or 0, scaleX, scaleY, originX, originY)
+end
+
+function love.load()
+  love.graphics.setDefaultFilter("nearest")
+
+  --player
+  images.player = love.graphics.newImage("sprites/player.png")
+
+  --planets
+  images.planet_big = love.graphics.newImage("sprites/big_planet.png")
+  images.planet_med = love.graphics.newImage("sprites/med_planet.png")
+  images.planet_small = love.graphics.newImage("sprites/small_planet.png")
+
+  --starting planet
+  table.insert(planets, { x = 222, y = 520, w = 128, h = 128, orbitDist = 82, spinSpeed = 2.2, sprite = images.planet_big})
+  currentPlanet = planets[1]
+end
+
+function love.draw()
+  for _, p in ipairs(planets) do
+    love.graphics.setColor(1, 1, 1, 0.3)
+    love.graphics.circle("line", p.x + p.w / 2, p.y + p.h / 2, p.orbitDist)
+    love.graphics.setColor(1, 1, 1, 1)
+
+      drawSprite(p.sprite, p)
+  end
+
+  drawSprite(images.player, player)
+end
+
+function love.update(dt)
+  if currentPlanet ~= nil then
+    orbitAngle = orbitAngle + currentPlanet.spinSpeed * dt
+
+    local centerX = currentPlanet.x + currentPlanet.w / 2
+    local centerY = currentPlanet.y + currentPlanet.h / 2
+
+    player.x = (centerX + math.cos(orbitAngle) * currentPlanet.orbitDist) - player.w / 2
+    player.y = (centerY + math.sin(orbitAngle) * currentPlanet.orbitDist) - player.h / 2
+  end
+end
