@@ -12,6 +12,7 @@ local score = 0
 local highScore = 0
 
 local gameOver = false
+local menu = true
 
 local function drawSprite(image, box)
     local scaleX = box.w / image:getWidth()
@@ -92,6 +93,7 @@ function love.load()
 
   --sounds
   sounds.blast = love.audio.newSource("sfx/blast.wav", "static")
+  sounds.button = love.audio.newSource("sfx/button.wav", "static")
 
   --starting planet
   table.insert(planets, { x = 222, y = 520, w = 128, h = 128, orbitDist = 82, spinSpeed = 2.0, sprite = images.planet_big, visited = true})
@@ -121,6 +123,19 @@ function love.draw()
 
   love.graphics.setFont(small_font)
   love.graphics.printf("Best: " .. highScore, 0, 80, 540, "center")
+
+  --menu
+  if menu == true then
+    love.graphics.setColor(0, 0, 0, 0.7)
+    love.graphics.rectangle("fill", 0, 0, 540, 720)
+
+    love.graphics.setColor(1, 1, 1, 1)
+    love.graphics.setFont(big_font)
+    love.graphics.printf("Orbit Jumper", 0, 275, 540, "center")
+
+    love.graphics.setFont(small_font)
+    love.graphics.printf("Press SPACE", 0, 365, 540, "center")
+  end
 
   --game over
   if gameOver == true then
@@ -153,23 +168,30 @@ local function launchPlayer()
 end
 
 function love.keypressed(key)
-  if key == "r" then
-    resetGame()
+  if menu == true then
+    if key == "space" then
+      menu = false
+      play(sounds.button)
+    end
+    return
   end
+
+  if gameOver == true then
+    if key == "r" then
+    resetGame()
+    play(sounds.button)
+    end
+    return
+  end
+
 
   if key == "space" then
     launchPlayer()
   end
 end
 
-function love.mousepressed(x, y, button)
-  if button == 1 then
-    launchPlayer()
-  end
-end
-
 function love.update(dt)
-  if gameOver == true then
+  if gameOver == true or menu == true then
     return
   end
 

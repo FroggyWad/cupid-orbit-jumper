@@ -1,5 +1,7 @@
 # Orbit Jumper
 
+[![Orbit Jumper](https://cupid.hackclub.com/api/games/3d6j789zz3/thumbnail.png?v=85a09479d3b8)](https://cupid.hackclub.com/play/3d6j789zz3)
+
 Jump from planet to planet!
 
 Controls -
