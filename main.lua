@@ -8,6 +8,7 @@ local currentPlanet = nil
 local lastPlanet = nil
 local orbitAngle = 0
 local highestPlanetY = 500
+local score = 0
 
 local function drawSprite(image, box)
     local scaleX = box.w / image:getWidth()
@@ -52,6 +53,8 @@ function love.load()
   love.graphics.setDefaultFilter("nearest")
   math.randomseed(os.time())
 
+  score_font = love.graphics.newFont(50)
+
   --player
   images.player = love.graphics.newImage("sprites/player.png")
 
@@ -64,7 +67,7 @@ function love.load()
   sounds.blast = love.audio.newSource("sfx/blast.wav", "static")
 
   --starting planet
-  table.insert(planets, { x = 222, y = 520, w = 128, h = 128, orbitDist = 82, spinSpeed = 2.0, sprite = images.planet_big})
+  table.insert(planets, { x = 222, y = 520, w = 128, h = 128, orbitDist = 82, spinSpeed = 2.0, sprite = images.planet_big, visited = true})
   currentPlanet = planets[1]
 
   for i = 1, 5 do
@@ -84,6 +87,10 @@ function love.draw()
   end
 
   drawSprite(images.player, player)
+
+  --score text
+  love.graphics.setFont(score_font)
+  love.graphics.printf(score, 0, 20, 520, "center")
 end
 
 --launch the player, just read the function
@@ -140,7 +147,14 @@ function love.update(dt)
         if dist <= p.orbitDist then
           currentPlanet = p
           lastPlanet = nil
-          orbitAngle = math.atan2(py - cy, px - cx)            break
+          orbitAngle = math.atan2(py - cy, px - cx)
+
+          if not p.visited == true then
+            p.visited = true
+            score = score + 1
+          end
+
+          break
         end
       end
     end
