@@ -9,6 +9,7 @@ local lastPlanet = nil
 local orbitAngle = 0
 local highestPlanetY = 500
 local score = 0
+local highScore = 0
 
 local function drawSprite(image, box)
     local scaleX = box.w / image:getWidth()
@@ -54,6 +55,13 @@ function love.load()
   math.randomseed(os.time())
 
   score_font = love.graphics.newFont(50)
+  small_font = love.graphics.newFont(20)
+
+  --load high score
+  if love.filesystem.getInfo("highscore.txt") then
+    local saved = love.filesystem.read("highscore.txt")
+    highScore = tonumber(saved) or 0
+  end
 
   --player
   images.player = love.graphics.newImage("sprites/player.png")
@@ -90,7 +98,10 @@ function love.draw()
 
   --score text
   love.graphics.setFont(score_font)
-  love.graphics.printf(score, 0, 20, 520, "center")
+  love.graphics.printf(score, 0, 20, 540, "center")
+
+  love.graphics.setFont(small_font)
+  love.graphics.printf("Best: " .. highScore, 0, 80, 540, "center")
 end
 
 --launch the player, just read the function
@@ -152,6 +163,11 @@ function love.update(dt)
           if not p.visited == true then
             p.visited = true
             score = score + 1
+
+            if score > highScore then
+              highScore = score
+              love.filesystem.write("highscore.txt", tostring(highScore))
+            end
           end
 
           break
