@@ -1,9 +1,10 @@
 local images = {}
 local planets = {}
 
-local player = { x = 254, y = 550, w = 32, h = 32, angle = 0}
+local player = { x = 254, y = 550, w = 32, h = 32, angle = 0, dx = 0, dy = 0, speed = 400}
 
 local currentPlanet = nil
+local lastPlanet = nil
 local orbitAngle = 0
 
 local function drawSprite(image, box)
@@ -74,6 +75,34 @@ function love.draw()
   drawSprite(images.player, player)
 end
 
+--launch the player, just read the function
+local function launchPlayer()
+  if currentPlanet ~= nil then
+    local moveAngle = orbitAngle + (math.pi / 2)
+    if currentPlanet.spinSpeed < 0 then
+      moveAngle = orbitAngle - (math.pi / 2)
+    end
+
+
+    player.dx = math.cos(moveAngle) * player.speed
+    player.dy = math.sin(moveAngle) * player.speed
+    lastPlanet = currentPlanet
+    currentPlanet = nil
+  end
+end
+
+function love.keypressed(key)
+  if key == "space" then
+    launchPlayer()
+  end
+end
+
+function love.mousepressed(x, y, button)
+  if button == 1 then
+    launchPlayer()
+  end
+end
+
 function love.update(dt)
   if currentPlanet ~= nil then
     orbitAngle = orbitAngle + currentPlanet.spinSpeed * dt
@@ -83,5 +112,26 @@ function love.update(dt)
 
     player.x = (centerX + math.cos(orbitAngle) * currentPlanet.orbitDist) - player.w / 2
     player.y = (centerY + math.sin(orbitAngle) * currentPlanet.orbitDist) - player.h / 2
+  else
+    --flying through THE DARK UNKOWN(kinda, we know it pretty well)
+    player.x = player.x + player.dx * dt
+    player.y = player.y + player.dy * dt
+
+    local px = player.x + player.w / 2
+    local py = player.y + player.h / 2
+
+    for _, p in ipairs(planets) do
+      if p ~= lastPlanet then
+        local cx = p.x + p.w / 2
+        local cy = p.y + p.h / 2
+        local dist = math.sqrt((px - cx) ^ 2 + (py - cy) ^ 2)
+
+        if dist <= p.orbitDist then
+          currentPlanet = p
+          lastPlanet = nil
+          orbitAngle = math.atan2(py - cy, px - cx)            break
+        end
+      end
+    end
   end
 end

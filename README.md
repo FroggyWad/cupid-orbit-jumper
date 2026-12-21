@@ -3,7 +3,7 @@
 Jump from planet to planet!
 
 Controls -
-space
+space or LMB
 
 This game is to test how good I've gotten after 20+ hours of coding time in my last game. So my goal is the finish this in 3 coding hours!
 
