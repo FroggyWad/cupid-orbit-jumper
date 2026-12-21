@@ -11,6 +11,8 @@ local highestPlanetY = 500
 local score = 0
 local highScore = 0
 
+local gameOver = false
+
 local function drawSprite(image, box)
     local scaleX = box.w / image:getWidth()
     local scaleY = box.h / image:getHeight()
@@ -50,12 +52,29 @@ local function spawnPlanet(yPos)
 
 end
 
+local function resetGame()
+  gameOver = false
+  score = 0
+  planets = {}
+  lastPlanet = nil
+  orbitAngle = 0
+
+  table.insert(planets, { x = 222, y = 520, w = 128, h = 128, orbitDist = 82, spinSpeed = 2.0, sprite = images.planet_big, visited = true})
+  currentPlanet = planets[1]
+
+  for i = 1, 5 do
+    highestPlanetY = 500 - (i * 155)
+    spawnPlanet(highestPlanetY)
+  end
+end
+
 function love.load()
   love.graphics.setDefaultFilter("nearest")
   math.randomseed(os.time())
 
   score_font = love.graphics.newFont(50)
   small_font = love.graphics.newFont(20)
+  big_font = love.graphics.newFont(70)
 
   --load high score
   if love.filesystem.getInfo("highscore.txt") then
@@ -102,6 +121,19 @@ function love.draw()
 
   love.graphics.setFont(small_font)
   love.graphics.printf("Best: " .. highScore, 0, 80, 540, "center")
+
+  --game over
+  if gameOver == true then
+    love.graphics.setColor(0, 0, 0, 0.7)
+    love.graphics.rectangle("fill", 0, 0, 540, 720)
+
+    love.graphics.setColor(1, 1, 1, 1)
+    love.graphics.setFont(big_font)
+    love.graphics.printf("GAME OVER", 0, 275, 540, "center")
+
+    love.graphics.setFont(small_font)
+    love.graphics.printf("Press R to restart", 0, 365, 540, "center")
+  end
 end
 
 --launch the player, just read the function
@@ -121,6 +153,10 @@ local function launchPlayer()
 end
 
 function love.keypressed(key)
+  if key == "r" then
+    resetGame()
+  end
+
   if key == "space" then
     launchPlayer()
   end
@@ -133,6 +169,10 @@ function love.mousepressed(x, y, button)
 end
 
 function love.update(dt)
+  if gameOver == true then
+    return
+  end
+
   if currentPlanet ~= nil then
     orbitAngle = orbitAngle + currentPlanet.spinSpeed * dt
 
@@ -148,6 +188,10 @@ function love.update(dt)
 
     local px = player.x + player.w / 2
     local py = player.y + player.h / 2
+
+    if player.x + player.w < 0 or player.x > 540 or player.y + player.h < 0 or player.y > 720 then
+      gameOver = true
+    end
 
     for _, p in ipairs(planets) do
       if p ~= lastPlanet then
