@@ -1,4 +1,5 @@
 local images = {}
+local sounds = {}
 local planets = {}
 
 local player = { x = 254, y = 550, w = 32, h = 32, angle = 0, dx = 0, dy = 0, speed = 400}
@@ -6,6 +7,7 @@ local player = { x = 254, y = 550, w = 32, h = 32, angle = 0, dx = 0, dy = 0, sp
 local currentPlanet = nil
 local lastPlanet = nil
 local orbitAngle = 0
+local highestPlanetY = 500
 
 local function drawSprite(image, box)
     local scaleX = box.w / image:getWidth()
@@ -14,6 +16,11 @@ local function drawSprite(image, box)
     local originY = image:getHeight() / 2
 
     love.graphics.draw(image, box.x + box.w / 2, box.y + box.h / 2, box.angle or 0, scaleX, scaleY, originX, originY)
+end
+
+local function play(sound)
+  sound:stop()
+  sound:play()
 end
 
 local function spawnPlanet(yPos)
@@ -53,12 +60,16 @@ function love.load()
   images.planet_med = love.graphics.newImage("sprites/med_planet.png")
   images.planet_small = love.graphics.newImage("sprites/small_planet.png")
 
+  --sounds
+  sounds.blast = love.audio.newSource("sfx/blast.wav", "static")
+
   --starting planet
   table.insert(planets, { x = 222, y = 520, w = 128, h = 128, orbitDist = 82, spinSpeed = 2.0, sprite = images.planet_big})
   currentPlanet = planets[1]
 
   for i = 1, 5 do
-    spawnPlanet(500 - (i * 155))
+    highestPlanetY = 500 - (i * 155)
+    spawnPlanet(highestPlanetY)
   end
 
 end
@@ -83,7 +94,7 @@ local function launchPlayer()
       moveAngle = orbitAngle - (math.pi / 2)
     end
 
-
+    play(sounds.blast)
     player.dx = math.cos(moveAngle) * player.speed
     player.dy = math.sin(moveAngle) * player.speed
     lastPlanet = currentPlanet
@@ -133,5 +144,27 @@ function love.update(dt)
         end
       end
     end
+  end
+
+  --scrolling
+  local targetY = 520
+  if currentPlanet ~= nil and currentPlanet.y < targetY then
+    local scrollAmount = (targetY - currentPlanet.y) * 2 * dt
+    player.y = player.y + scrollAmount
+    highestPlanetY = highestPlanetY + scrollAmount
+
+    for i = #planets, 1, -1 do
+      local p = planets[i]
+      p.y = p.y + scrollAmount
+
+      if p.y > 720 then
+        table.remove(planets, i)
+      end
+    end
+  end
+
+  while highestPlanetY > -150 do
+    highestPlanetY = highestPlanetY - 155
+    spawnPlanet(highestPlanetY)
   end
 end
